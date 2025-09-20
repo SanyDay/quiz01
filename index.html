@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Квиз по фильмам</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #121212;
+            color: #f0f0f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .quiz-container {
+            background-color: #1e1e1e;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            position: relative;
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #bb86fc;
+            font-size: 2.2rem;
+        }
+        
+        h2 {
+            margin-bottom: 15px;
+            color: #03dac6;
+            text-align: center;
+        }
+        
+        h3 {
+            margin: 20px 0 10px;
+            color: #bb86fc;
+        }
+        
+        .timer {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: #bb86fc;
+            color: #121212;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .options {
+            display: grid;
+            grid-gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            background-color: #2c2c2c;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            text-align: center;
+        }
+        
+        .option:hover {
+            background-color: #3a3a3a;
+            transform: translateY(-2px);
+            border-color: #bb86fc;
+        }
+        
+        .btn {
+            background-color: #bb86fc;
+            color: #121212;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            display: block;
+            margin: 20px auto;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background-color: #9a67ea;
+            transform: translateY(-2px);
+        }
+        
+        .result-text {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .score {
+            font-size: 3rem;
+            text-align: center;
+            color: #bb86fc;
+            margin: 20px 0;
+        }
+        
+        .progress {
+            height: 8px;
+            background-color: #2c2c2c;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background-color: #bb86fc;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .question-number {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #03dac6;
+        }
+        
+        .correct-answers {
+            background-color: #2c2c2c;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .answer-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #3a3a3a;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .answer-image {
+            width: 100px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-right: 15px;
+        }
+        
+        .final-task {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .word-input {
+            background-color: #2c2c2c;
+            border: 2px solid #bb86fc;
+            color: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            width: 250px;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .success {
+            background-color: #2e7d32;
+            color: #fff;
+        }
+        
+        .error {
+            background-color: #c62828;
+            color: #fff;
+        }
+        
+        .first-letters {
+            font-size: 1.5rem;
+            letter-spacing: 5px;
+            margin: 15px 0;
+            color: #bb86fc;
+            font-weight: bold;
+        }
+        
+        .movie-image {
+            width: 100%;
+            max-height: 350px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background-color: #000;
+        }
+        
+        .image-placeholder {
+            width: 100%;
+            height: 350px;
+            background-color: #2c2c2c;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            color: #888;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div id="start-screen" class="screen active">
+            <h1>Квиз по фильмам</h1>
+            <p style="text-align: center; margin-bottom: 30px; line-height: 1.6;">
+                Угадайте фильмы по скриншотам!<br>
+                На каждый вопрос дается 10 секунд.<br>
+                После квиза составьте слово из первых букв правильных ответов.
+            </p>
+            <button id="start-btn" class="btn">Начать квиз</button>
+        </div>
+        
+        <div id="question-screen" class="screen">
+            <div class="question-number">Вопрос <span id="current-question">1</span> из 7</div>
+            <div class="progress">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="timer" id="timer">10</div>
+            <h2>Какой это фильм?</h2>
+            <div id="image-container"></div>
+            <div class="options" id="options-container"></div>
+        </div>
+        
+        <div id="final-screen" class="screen">
+            <h1>Поздравляем!</h1>
+            <div class="score">Результат: <span id="score">0</span>/7</div>
+            
+            <div class="correct-answers">
+                <h2>Правильные ответы:</h2>
+                <div id="answers-list"></div>
+            </div>
+            
+            <div class="final-task">
+                <h2>Финальное задание</h2>
+                <p>Составьте слово из первых букв правильных ответов на вопросы квиза</p>
+                <div class="first-letters" id="first-letters"></div>
+                <input type="text" class="word-input" id="final-word-input" placeholder="Введите слово">
+                <button id="check-word-btn" class="btn">Проверить</button>
+                <div id="message" class="message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Вопросы для квиза (с путями к изображениям)
+        const questions = [
+            {
+                image: '1.jpg', // Замените на свой путь к изображению
+                options: ["Пожары", "Другой человек", "Девушка, подающая надежды", "По-мужски"],
+                correct: 1
+            },
+            {
+                image: '2.jpg', // Замените на свой путь к изображению
+                options: ["Хищники", "100 метров", "Ущелье", "Ловушка"],
+                correct: 2
+            },
+            {
+                image: '7.jpg', // Замените на свой путь к изображению
+                options: ["Затерянный город Z", "Под покровом ночи", "Мастер", "Красивый мальчик"],
+                correct: 3
+            },
+            {
+                image: '5.jpg', // Замените на свой путь к изображению
+                options: ["Бьютифул", "Виды доброты", "Мальчик А", "Прости, детка"],
+                correct: 1
+            },
+            {
+                image: '6.jpg', // Замените на свой путь к изображению
+                options: ["Решение уйти", "Смерть единорога", "Анатомия падения", "Девушка с иглой"],
+                correct: 2
+            },
+            {
+                image: '4.jpg', // Замените на свой путь к изображению
+                options: ["Орудия", "Ночная сучка", "Клуб Зеро", "Еретик"],
+                correct: 0
+            },
+            {
+                image: '3.jpg', // Замените на свой путь к изображению
+                options: ["Перед полуночью", "По-мужски", "Амстердам", "Худший человек на свете"],
+                correct: 3
+            }
+        ];
+
+        // Элементы DOM
+        const startScreen = document.getElementById('start-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const finalScreen = document.getElementById('final-screen');
+        const startBtn = document.getElementById('start-btn');
+        const optionsContainer = document.getElementById('options-container');
+        const timerElement = document.getElementById('timer');
+        const currentQuestionElement = document.getElementById('current-question');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreElement = document.getElementById('score');
+        const answersList = document.getElementById('answers-list');
+        const firstLettersElement = document.getElementById('first-letters');
+        const finalWordInput = document.getElementById('final-word-input');
+        const checkWordBtn = document.getElementById('check-word-btn');
+        const messageElement = document.getElementById('message');
+        const imageContainer = document.getElementById('image-container');
+
+        // Переменные состояния
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timer;
+        let timeLeft;
+        let correctAnswers = [];
+        let firstLetters = [];
+
+        // Запуск квиза
+        startBtn.addEventListener('click', startQuiz);
+        checkWordBtn.addEventListener('click', checkFinalWord);
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswers = [];
+            firstLetters = [];
+            
+            startScreen.classList.remove('active');
+            finalScreen.classList.remove('active');
+            questionScreen.classList.add('active');
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            // Обновляем номер вопроса и прогресс бар
+            currentQuestionElement.textContent = currentQuestionIndex + 1;
+            progressBar.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+            
+            const question = questions[currentQuestionIndex];
+            
+            // Очищаем контейнер с изображением и вариантами ответов
+            imageContainer.innerHTML = '';
+            optionsContainer.innerHTML = '';
+            
+            // Создаем элемент изображения
+            const img = document.createElement('img');
+            img.src = question.image;
+            img.alt = 'Кадр из фильма';
+            img.className = 'movie-image';
+            img.onerror = function() {
+                this.parentNode.innerHTML = '<div class="image-placeholder">Здесь будет скриншот из фильма</div>';
+            };
+            imageContainer.appendChild(img);
+            
+            // Создаем кнопки для каждого варианта ответа
+            question.options.forEach((option, index) => {
+                const button = document.createElement('div');
+                button.className = 'option';
+                button.textContent = option;
+                button.addEventListener('click', () => checkAnswer(index));
+                optionsContainer.appendChild(button);
+            });
+            
+            // Запускаем таймер
+            startTimer();
+        }
+
+        function startTimer() {
+            timeLeft = 10;
+            timerElement.textContent = timeLeft;
+            
+            if (timer) {
+                clearInterval(timer);
+            }
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function handleTimeOut() {
+            // Перезапускаем текущий вопрос
+            showQuestion();
+        }
+
+        function checkAnswer(selectedIndex) {
+            clearInterval(timer);
+            
+            const question = questions[currentQuestionIndex];
+            
+            if (selectedIndex === question.correct) {
+                // Правильный ответ
+                score++;
+                // Сохраняем правильный ответ и первую букву
+                correctAnswers.push({
+                    image: question.image,
+                    answer: question.options[question.correct]
+                });
+                firstLetters.push(question.options[question.correct].charAt(0));
+                moveToNextQuestion();
+            } else {
+                // Неправильный ответ
+                // Перезапускаем текущий вопрос
+                showQuestion();
+            }
+        }
+
+        function moveToNextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            questionScreen.classList.remove('active');
+            finalScreen.classList.add('active');
+            
+            scoreElement.textContent = score;
+            
+            // Формируем список правильных ответов
+            answersList.innerHTML = '';
+            correctAnswers.forEach((item, index) => {
+                const answerItem = document.createElement('div');
+                answerItem.className = 'answer-item';
+                
+                const img = document.createElement('img');
+                img.src = item.image;
+                img.alt = 'Кадр из фильма';
+                img.className = 'answer-image';
+                img.onerror = function() {
+                    this.style.display = 'none';
+                };
+                
+                answerItem.appendChild(img);
+                answerItem.innerHTML += `<strong>${index + 1}.</strong> ${item.answer}`;
+                answersList.appendChild(answerItem);
+            });
+            
+            // Показываем первые буквы
+            firstLettersElement.textContent = firstLetters.join(' - ');
+        }
+
+        function checkFinalWord() {
+            const userWord = finalWordInput.value.trim().toLowerCase();
+            messageElement.className = 'message';
+            
+            if (userWord === 'духовка') {
+                messageElement.textContent = 'Поздравляем! Вы успешно прошли квест!';
+                messageElement.classList.add('success');
+            } else {
+                messageElement.textContent = 'Неверное слово. Попробуйте еще раз.';
+                messageElement.classList.add('error');
+                // Очищаем поле ввода
+                finalWordInput.value = '';
+                // Устанавливаем фокус на поле ввода
+                finalWordInput.focus();
+            }
+        }
+    </script>
+</body>
+</html>
